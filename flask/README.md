@@ -76,6 +76,14 @@ This directory contains the Flask web app version of `cli/several-rotations.py`,
     flask run
     ```
 
+1. To generate a poem, open another terminal in this directory, activate the virtualenv, and run:
+
+    ```
+    flask create-poem
+    ```
+
+    On the live site, a scheduled job runs this command once a day.
+
 1. Once you're done testing, press CTRL + C to stop the app.
 
 1. Get the process ID of CockroachDB:
