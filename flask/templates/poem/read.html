@@ -1,58 +1,9 @@
-<span id="top"></span>
-
-<nav>
-  <h1>{{ created }} UTC</h1>
-  <ul>
-    <li><a href="{{ url_for('index') }}">Latest</a></li>
-    <li><a href="{{ url_for('select') }}">Recent</a></li>
-    <li><a href="{{ url_for('about' )}}">About</a></li>
-  </ul>
-</nav>
-
 {% extends 'base.html' %}
 
+{% block title %}{{ created|minute }} UTC{% endblock %}
+
+{% block nav %}<a href="{{ url_for('index') }}">Latest</a> | <a href="{{ url_for('select') }}">Recent</a> | <a href="{{ url_for('about') }}">About</a>{% endblock %}
+
 {% block content %}
-
-  <article class="post">
-    <div id="poem" class="body">
-      <p>{{ poem }}</p>
-    </div>
-    <p></p>
-    <p>--</p>
-    <p style="font-size: 17px">{% if previous %}<a class="action" id="paginate" href="{{ url_for('read', id=previous) }}">Previous</a>{% endif %} / {% if next %}<a class="action" id="paginate" href="{{ url_for('read', id=next) }}">Next</a>{% endif %}</p>
-    <!-- Adds the back to top link -->
-    <h1><a href="#top" id="back-to-top" class="back-to-top" style="display: inline;">&uarr;</a></h1>
-  </article>
-
-  <script>
-    // Fades in the back-to-top icon when you scroll down
-    var link = document.getElementById("back-to-top");
-    var amountScrolled = 1000;
-
-    function addClass(el, className) {
-
-        if (el.classList) {
-            el.classList.add(className);
-        } else {
-            el.className += ' ' + className;
-        }
-
-    }
-
-    function removeClass(el, className) {
-        if (el.classList)
-          el.classList.remove(className);
-        else
-          el.className = el.className.replace(new RegExp('(^|\\b)' + className.split(' ').join('|') + '(\\b|$)', 'gi'), ' ');
-    }
-
-    window.addEventListener('scroll', function(e) {
-         if ( window.scrollY > amountScrolled ) {
-             addClass(link, 'show');
-         } else {
-             removeClass(link, 'show');
-         }
-     });
-  </script>
-
+{% include 'poem/_poem.html' %}
 {% endblock %}
