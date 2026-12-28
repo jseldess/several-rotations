@@ -16,9 +16,6 @@ instance/
 flask/.DS_Store
 cli/.DS_Store
 
-# pyenv
-.python-version
-
 # Environments
 .env
 .venv
