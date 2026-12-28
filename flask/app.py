@@ -59,9 +59,11 @@ def index():
     return render_template('poem/index.html', poem=poem[0], created=poem[1], id=id, previous=previous)
 
 
-# Generate a new poem. A cronjob calls this endpoing hourly.
-@app.route('/create', methods=('GET', 'POST'))
-def create():
+# Generate a new poem. A scheduled job runs this command once a day:
+# `flask create-poem`. It's deliberately not a page on the site, so that
+# visitors can't add poems.
+@app.cli.command('create-poem')
+def create_poem():
     max_sections = 1
     lines_per_section = 10
     repeat = True
@@ -157,7 +159,7 @@ def create():
 
     cur.close()
     conn.close()
-    return ('', 204)
+    print(f'Created poem {id}')
 
 
 # Retrieve the ID, creation timestamp, and first line of the 24 most recent
