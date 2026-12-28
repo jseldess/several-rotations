@@ -1,6 +1,6 @@
 # SEVERAL ROTATIONS
 
-[SEVERAL ROTATIONS](https://www.kenningeditions.com/shop/several-rotations/) is a book of poems by Jesse Seldess. This repository contains
+[SEVERAL ROTATIONS](https://www.goodreads.com/en/book/show/49497754-several-rotations) is a book of poems by Jesse Seldess. This repository contains
 the code used for various parts of the book:
 
 - The `cli` directory contains the command-line utility used to generate the
