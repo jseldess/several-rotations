@@ -1,13 +1,21 @@
 <!doctype html>
-<title>SEVERAL ROTATIONS</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-<link href="https://fonts.googleapis.com/css?family=Roboto|Roboto+Mono" rel="stylesheet">
-<section class="content">
-  <header>
-    {% block header %}{% endblock %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OUT, the last poem of the book SEVERAL ROTATIONS by Jesse Seldess, extended daily.">
+  <title>{% block title %}{% endblock %} - SEVERAL ROTATIONS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header id="top">
+    <h1>SEVERAL ROTATIONS</h1>
+    <nav>[ {% block nav %}{% endblock %} ]</nav>
   </header>
-  {% for message in get_flashed_messages() %}
-    <div class="flash">{{ message }}</div>
-  {% endfor %}
-  {% block content %}{% endblock %}
-</section>
+  <hr>
+  <main>
+    <div>{{ self.title() }}</div>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import os
 import random
+import re
 # import sys
 
 from flask import (
@@ -16,6 +17,43 @@ import psycopg2
 
 # Create and configure the app.
 app = Flask(__name__, instance_relative_config=True)
+
+
+# Words too common to be worth searching for, unless a line has nothing else.
+SMALL_WORDS = set("""
+    a an and are as at be been but by can could did do does for from had has
+    have he her him his how i if in into is isn't it its may me my no nor not
+    of on or our out she so some than that the their them then there these
+    they this those to too up us was we were what when where which while who
+    whom whose why will with would you your
+    can't couldn't didn't doesn't don't hadn't hasn't haven't he'd he'll he's
+    i'd i'll i'm i've it'll it's let's she'd she'll she's that's there's
+    they'd they'll they're they've wasn't we'd we'll we're we've weren't
+    what's who's won't wouldn't you'd you'll you're you've
+""".split())
+
+
+# Split each line of a poem into the text before, the text of, and the text
+# after one randomly chosen word. The poem templates link the line to a web
+# search for that word. Words are chosen again each time a poem is viewed.
+# Stored poems open with "--" and empty lines, which aren't shown.
+def split_lines(poem):
+    lines = []
+    for line in poem.removeprefix('--').strip('\n').split('\n'):
+        words = list(re.finditer(r"[^\W_]+(?:['’-][^\W_]+)*", line))
+        choices = [w for w in words if w[0].lower().replace('’', "'") not in SMALL_WORDS]
+        if words:
+            word = random.choice(choices or words)
+            lines.append((line[:word.start()], word[0], line[word.end():]))
+        else:
+            lines.append((line, '', ''))
+    return lines
+
+
+# Format a timestamp to the minute.
+@app.template_filter('minute')
+def minute(timestamp):
+    return timestamp.strftime('%Y-%m-%d %H:%M')
 
 
 def get_db_connection():
@@ -56,7 +94,7 @@ def index():
 
     cur.close()
     conn.close()
-    return render_template('poem/index.html', poem=poem[0], created=poem[1], id=id, previous=previous)
+    return render_template('poem/index.html', lines=split_lines(poem[0]), created=poem[1], previous=previous)
 
 
 # Generate a new poem. A scheduled job runs this command once a day:
@@ -174,8 +212,7 @@ def select():
     cur.execute(
         "SELECT id, created, regexp_extract(body, '^([^\n]*\n){4}([^\n]*)\n.*') FROM poems ORDER BY created DESC LIMIT 24",
     )
-    rows = cur.fetchall()
-    r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24 = rows
+    poems = cur.fetchall()
 
     # Get the creation date of the oldest poem. This is used to make earlier
     # dates unselectable in the date selector on the select template.
@@ -212,7 +249,7 @@ def select():
 
     cur.close()
     conn.close()
-    return render_template('poem/select.html', r1=r1, r2=r2, r3=r3, r4=r4, r5=r5, r6=r6, r7=r7, r8=r8, r9=r9, r10=r10, r11=r11, r12=r12, r13=r13, r14=r14, r15=r15, r16=r16, r17=r17, r18=r18, r19=r19, r20=r20, r21=r21, r22=r22, r23=r23, r24=r24, earliest=earliest, latest=latest, message=message)
+    return render_template('poem/select.html', poems=poems, earliest=earliest, latest=latest, message=message)
 
 
 # Retrieve a specific poem and the IDs of the previous and next poems and
@@ -240,7 +277,7 @@ def read(id):
 
     cur.close()
     conn.close()
-    return render_template('poem/read.html', poem=poem[0], created=poem[1], id=id, previous=previous, next=next)
+    return render_template('poem/read.html', lines=split_lines(poem[0]), created=poem[1], previous=previous, next=next)
 
 
 # Show information about the site. This endpoint is called when a user

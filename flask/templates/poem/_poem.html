@@ -1,0 +1,13 @@
+{# Each line of the poem links to a search for one of its words on Wiby, a
+   search engine for old-style, mostly personal web pages. #}
+<article class="poem">
+{% for before, word, after in lines %}
+{% if word %}
+<div><a href="https://wiby.me/?q={{ word|urlencode }}" target="_blank" rel="noopener">{{ before }}<span>{{ word }}</span>{{ after }}</a></div>
+{% else %}
+<div>{{ before }}</div>
+{% endif %}
+{% endfor %}
+</article>
+<hr>
+<nav>[ {% if previous %}<a href="{{ url_for('read', id=previous) }}">Previous</a> | {% endif %}{% if next %}<a href="{{ url_for('read', id=next) }}">Next</a> | {% endif %}<a href="#top">Top</a> ]</nav>
