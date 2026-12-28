@@ -13,8 +13,6 @@ coverage.xml
 # Flask stuff:
 instance/
 .webassets-cache
-flask/.DS_Store
-cli/.DS_Store
 
 # Environments
 .env
@@ -33,3 +31,6 @@ dist/
 *.egg-info/
 __pycache__
 DEPLOY.md
+
+# macOS
+.DS_Store
